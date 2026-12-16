@@ -2,6 +2,8 @@
 
 SmartPantry is a collaborative full-stack web application for managing household pantry inventory, planning shopping lists, and tracking product-related food warnings.
 
+**[Live demo](https://smartpantry-portfolio.onrender.com/)**
+
 Created as a collaborative educational project, this portfolio copy presents the application and Anna Chernii's frontend and UI/UX work. It is published with both contributors' consent.
 
 ## Features
