@@ -18,6 +18,8 @@ Created as a collaborative educational project, this portfolio copy presents the
 
 Features labelled **Coming soon** in the interface, including offers and recipes, are not implemented.
 
+A household is currently required to use inventory and shopping lists; personal use without a household is planned.
+
 Educational portfolio project with an English interface. Food warnings come from [lebensmittelwarnung.de](https://www.lebensmittelwarnung.de/) in German; name-based matching may miss results across languages.
 
 ## Screenshots

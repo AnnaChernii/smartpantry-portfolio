@@ -40,7 +40,7 @@ type HouseholdBody =
 const HouseholdSchema = z.object({
     name: z.string().nonempty(),
     description: z.optional( z.string().nonempty()),
-    state: z.optional( z.string().nonempty()),
+    state: z.optional(z.string().nonempty().nullable()),
     users: z.array( z.int().min(0)),
     discounters: z.array( z.int().min(0))
 })
@@ -77,9 +77,12 @@ export async function createHousehold(
             }
         }
 
-        const { name, description} = validatedBody;
+        const { name, description, state } = validatedBody;
         const inv = await Inventory.create( {name, updated_by: currUser});
-        const household = await Household.create( { name, description, owner_id: currUser, inventory_id: inv.id});      
+        const household = await Household.create({
+            name, description, state: state ?? null,
+            owner_id: currUser, inventory_id: inv.id,
+        });
         
         const owner = await User.findByPk( currUser);
         // @ts-ignore
@@ -251,9 +254,9 @@ export async function setHouseholdData(
             }
         }
 
-        const { name, description} = validatedBody;
+        const { name, description, state } = validatedBody;
         await Household.update(
-            { name, description},
+            { name, description, ...(state !== undefined ? { state } : {}) },
             { where: { id: hId}}
         );
         // @ts-ignore

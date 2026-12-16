@@ -94,7 +94,7 @@ export async function login(
     const { name, password } = req.body;
     // Validate body
     if (!name || !password) {
-      return res.status(400).json({ error: "Please provide email and password" });
+      return res.status(400).json({ error: "Please provide username and password" });
     }
 
     // Look up user by name
@@ -123,6 +123,7 @@ export async function login(
 type RegisterBody = { name: string; password: string };
 // register auto-logs-in, so it returns the same session payload as login
 type RegisterResponse = LoginSuccess | ErrorResponse;
+const USERNAME_TAKEN_MESSAGE = "This username is already taken. Please choose another one.";
 
 // POST /auth/register — creates a new user and immediately logs them in,
 // returning the same token pair as /auth/login.
@@ -137,10 +138,10 @@ export async function register(
       return res.status(400).json({ error: "Please provide name and password" });
     }
 
-    // Reject if the email is already registered
+    // Accounts are identified by username, not email.
     const existing = await User.findOne({ where: { name } });
     if (existing) {
-      return res.status(409).json({ error: "Email already registered" });
+      return res.status(409).json({ error: USERNAME_TAKEN_MESSAGE });
     }
 
     // Store only the bcrypt hash, never the raw password
@@ -156,7 +157,7 @@ export async function register(
     // A unique-constraint violation means the name was registered between
     // the check above and the insert (a race) — treat it as a duplicate.
     if (err instanceof UniqueConstraintError) {
-      return res.status(409).json({ error: "Name already registered" });
+      return res.status(409).json({ error: USERNAME_TAKEN_MESSAGE });
     }
     console.error(err);
     return res.status(500).json({ error: "Server error" });

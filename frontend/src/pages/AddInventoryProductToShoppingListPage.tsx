@@ -14,6 +14,7 @@ import {
 
 import { useAuth } from '../context/AuthContext'
 import { formatUnit } from '../utils/formatUnit'
+import CreateShoppingListPage from './CreateShoppingListPage'
 
 import type {
   InventoryProduct,
@@ -23,16 +24,23 @@ import type {
 
 type AddInventoryProductToShoppingListPageProps = {
   product: InventoryProduct
+  inventoryId?: number
+  householdName?: string
   onBack: () => void
   onAdded: () => void
 }
 
 function AddInventoryProductToShoppingListPage({
   product,
+  inventoryId,
+  householdName,
   onBack,
   onAdded,
 }: AddInventoryProductToShoppingListPageProps) {
   const { token } = useAuth()
+  const [showCreateList, setShowCreateList] = useState(false)
+  const [createdListId, setCreatedListId] = useState<number | null>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   const [shoppingLists, setShoppingLists] =
     useState<ShoppingListSummary[]>([])
@@ -73,10 +81,22 @@ function AddInventoryProductToShoppingListPage({
 
     let cancelled = false
 
-    getUserShoppingLists(token)
-      .then((data) => {
+    Promise.all([
+      getUserShoppingLists(token),
+      createdListId === null
+        ? Promise.resolve(null)
+        : getShoppingList(token, createdListId),
+    ])
+      .then(([data, createdList]) => {
         if (!cancelled) {
           setShoppingLists(data)
+          if (createdList) {
+            const existing = createdList.products.find(
+              (item) => item.Data.id === productData.id,
+            ) ?? null
+            setExistingShoppingItem(existing)
+            setAmount(existing ? Number(existing.Shopping_List_Product.amount) : 1)
+          }
         }
       })
       .catch((error) => {
@@ -84,7 +104,9 @@ function AddInventoryProductToShoppingListPage({
           !cancelled &&
           error instanceof Error
         ) {
-          setError(error.message)
+          setError(createdListId === null
+            ? error.message
+            : `Shopping list created, but could not be loaded. ${error.message}`)
         }
       })
       .finally(() => {
@@ -96,11 +118,12 @@ function AddInventoryProductToShoppingListPage({
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, createdListId, loadAttempt, productData.id])
 
   async function handleSelectShoppingList(
     shoppingListId: string,
   ) {
+    setCreatedListId(null)
     setSelectedShoppingListId(
       shoppingListId,
     )
@@ -215,6 +238,23 @@ function AddInventoryProductToShoppingListPage({
     )
   }
 
+  if (showCreateList) {
+    return (
+      <CreateShoppingListPage
+        inventoryId={inventoryId}
+        householdName={householdName}
+        onBack={() => setShowCreateList(false)}
+        onCreated={(id) => {
+          setCreatedListId(id)
+          setSelectedShoppingListId(String(id))
+          setError('')
+          setIsLoading(true)
+          setShowCreateList(false)
+        }}
+      />
+    )
+  }
+
   if (isLoading) {
     return (
       <main className="page">
@@ -283,6 +323,15 @@ function AddInventoryProductToShoppingListPage({
               You don't have any shopping
               lists yet.
             </p>
+            {createdListId === null && (
+              <button
+                type="button"
+                className="button-primary"
+                onClick={() => setShowCreateList(true)}
+              >
+                Create Shopping List
+              </button>
+            )}
           </div>
         ) : (
           <div className="form-group">
@@ -402,9 +451,22 @@ function AddInventoryProductToShoppingListPage({
       )}
 
       {error && (
-        <p className="error-message">
-          {error}
-        </p>
+        <div role="alert">
+          <p className="error-message">{error}</p>
+          {createdListId !== null && (
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => {
+                setError('')
+                setIsLoading(true)
+                setLoadAttempt((attempt) => attempt + 1)
+              }}
+            >
+              Retry loading list
+            </button>
+          )}
+        </div>
       )}
 
       <div className="actions">

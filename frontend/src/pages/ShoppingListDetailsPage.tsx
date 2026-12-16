@@ -445,16 +445,18 @@ function ShoppingListDetailsPage({
         </div>
       </section>
 
-      <div className="inventory-actions">
-        <button
-          type="button"
-          className="button-primary"
-          onClick={onAddItem}
-          disabled={isMutating}
-        >
-          + Add Item
-        </button>
-      </div>
+      {shoppingList.products.length > 0 && (
+        <div className="inventory-actions">
+          <button
+            type="button"
+            className="button-primary"
+            onClick={onAddItem}
+            disabled={isMutating}
+          >
+            + Add Item
+          </button>
+        </div>
+      )}
 
       {error && (
         <p className="error-message">

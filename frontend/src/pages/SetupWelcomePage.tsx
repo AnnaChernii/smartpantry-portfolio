@@ -2,12 +2,10 @@ import { useAuth } from '../context/AuthContext'
 
 type SetupWelcomePageProps = {
   onCreateHousehold: () => void
-  onContinueWithoutHousehold: () => void
 }
 
 function SetupWelcomePage({
   onCreateHousehold,
-  onContinueWithoutHousehold,
 }: SetupWelcomePageProps) {
   const { user } = useAuth()
 
@@ -16,18 +14,19 @@ function SetupWelcomePage({
   }
 
   return (
-    <main>
+    <main className="page setup-welcome">
       <h1>Hello, {user.name}!</h1>
 
       <h2>Welcome to Smart Pantry</h2>
 
       <p>
-        Set up your household or continue without one
+        Create a household to start managing your inventory and shopping lists.
       </p>
 
-      <section>
+      <section className="setup-welcome-actions" aria-label="Next step">
         <button
           type="button"
+          className="button-primary"
           onClick={onCreateHousehold}
         >
           Create Household →
@@ -35,9 +34,11 @@ function SetupWelcomePage({
 
         <button
           type="button"
-          onClick={onContinueWithoutHousehold}
+          className="button-secondary"
+          disabled
         >
-          Continue without Household →
+          Continue without Household
+          <span className="setup-coming-soon">Coming soon</span>
         </button>
       </section>
     </main>

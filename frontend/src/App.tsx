@@ -393,6 +393,8 @@ function AppContent() {
     return (
       <AddInventoryProductToShoppingListPage
         product={selectedInventoryProduct}
+        inventoryId={household?.inventory.id}
+        householdName={household?.name}
         onBack={() => {
           setShowAddInventoryProductToShoppingList(
             false,
@@ -806,9 +808,6 @@ function AppContent() {
         onCreateHousehold={() => {
           finishSetup()
           setShowCreateHousehold(true)
-        }}
-        onContinueWithoutHousehold={() => {
-          finishSetup()
         }}
       />
     )
