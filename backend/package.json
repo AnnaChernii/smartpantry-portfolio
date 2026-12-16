@@ -1,6 +1,9 @@
 {
   "scripts": {
-    "dev": "bun --watch --env-file=.env src/app.ts"
+    "dev": "bun --watch --env-file=.env src/app.ts",
+    "start": "bun src/app.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
   },
   "name": "backend",
   "module": "index.ts",

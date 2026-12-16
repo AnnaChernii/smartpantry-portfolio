@@ -535,7 +535,7 @@ export async function putShoppingList(
             })
         }
 
-        await database.transaction(async (transaction) => {
+        const transferred = await database.transaction(async (transaction) => {
             // Always lock the inventory before the list. This serializes transfers
             // into the same inventory, including products not yet stored there.
             const lockedInventory = await Inventory.findByPk(invId, {
@@ -549,6 +549,13 @@ export async function putShoppingList(
             if (!lockedInventory || !lockedList) {
                 throw new Error("Inventory or shopping list no longer exists.");
             }
+
+            // Membership in the target inventory does not grant access to
+            // somebody else's independent list or a list from another inventory.
+            const allowed = lockedList.inventory_id == null
+                ? lockedList.user_id === currUserId
+                : lockedList.inventory_id === invId;
+            if (!allowed) return false;
 
             const purchasedItems = await Shopping_List_Product.findAll({
                 where: { shopping_list_id: sl.id, bought: true },
@@ -589,7 +596,14 @@ export async function putShoppingList(
                 { updated_by: currUserId },
                 { transaction },
             );
+            return true;
         });
+
+        if (!transferred) {
+            return res.status(HttpStatus.HTTP_FORBIDDEN).json({
+                error: "This shopping list cannot be transferred to this inventory.",
+            });
+        }
         
         return res.status(HttpStatus.HTTP_OK).json( {id: sl.id});
     } catch (err) {

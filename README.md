@@ -86,6 +86,8 @@ cp .env.example .env
 
 In `backend/.env`, configure `PG_HOST`, `PG_PORT`, `PG_DB`, `PG_USER`, and `PG_PASS` for your database. Generate two different random JWT secrets with `openssl rand -hex 32`, one for each `JWT_*_SECRET` variable. Keep `.env` private.
 
+For cloud PostgreSQL, set `DATABASE_URL` instead of `PG_*`; this connection uses TLS with certificate verification.
+
 Install dependencies and start the API:
 
 ```bash
@@ -109,6 +111,8 @@ npm run dev
 The frontend defaults to `http://localhost:5173`. If the backend runs elsewhere, update `VITE_API_URL` and the backend `FRONTEND_ORIGIN`.
 
 Keep both servers running. Open the frontend URL and select **Create Account** before logging in for the first time.
+
+For hosting the portfolio demo, see [Render + Neon setup](./docs/deployment.md).
 
 ## Design and presentation
 
